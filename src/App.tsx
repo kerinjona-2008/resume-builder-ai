@@ -41,40 +41,21 @@ const LoadingScreen: React.FC = () => (
   </div>
 );
 
-// ─── Protected Route wrapper ──────────────────────────────────────────────────
+// ─── Protected Route wrapper (Demo Mode: always renders layout) ───────────────
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, loading } = useAuth();
-
-  if (loading) return <LoadingScreen />;
-  if (!user) return <Navigate to="/login" replace />;
-
   return <DashboardLayout>{children}</DashboardLayout>;
 };
 
-// ─── Role Gate: only allow specific role ─────────────────────────────────────
+// ─── Role Gate: default to rendering children ────────────────────────────────
 const RoleRoute: React.FC<{
   children: React.ReactNode;
   allowedRole: 'candidate' | 'recruiter';
-}> = ({ children, allowedRole }) => {
-  const { profile, loading } = useAuth();
-
-  if (loading) return <LoadingScreen />;
-
-  if (profile && profile.role !== allowedRole) {
-    // Redirect to appropriate dashboard
-    return <Navigate to={profile.role === 'recruiter' ? '/recruiter' : '/'} replace />;
-  }
-
+}> = ({ children }) => {
   return <>{children}</>;
 };
 
 // ─── Root redirect based on role ─────────────────────────────────────────────
 const RootRedirect: React.FC = () => {
-  const { user, profile, loading } = useAuth();
-
-  if (loading) return <LoadingScreen />;
-  if (!user) return <Navigate to="/login" replace />;
-  if (profile?.role === 'recruiter') return <Navigate to="/recruiter" replace />;
   return <Navigate to="/dashboard" replace />;
 };
 
